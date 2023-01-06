@@ -6,3 +6,23 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+reqwest = { version = "0.11.13", features = ["blocking", "json"] }
+serde = { version = "1.0.152", features = ["derive"] }
+url = "2.3.1"
+
+[features]
+authorization_code = [] # authorization code grant type support
+authorization_code_server = [ # authorization code grant type with built-in server
+    "authorization_code",
+]
+platform = [] # platform internal apis, non-public
+cli = ["authorization_code_server"] # utils for cli application
+
+[[example]]
+name = "example"
+required-features = [
+    "platform",
+    "cli",
+    "authorization_code",
+    "authorization_code_server",
+]
