@@ -53,12 +53,5 @@ impl Client {
 }
 
 fn get_tcp_listener() -> Result<TcpListener, &'static str> {
-    for port in 8000..10000 {
-        match TcpListener::bind(("127.0.0.1", port)) {
-            Ok(tcp_listener) => return Ok(tcp_listener),
-            Err(_) => continue,
-        }
-    }
-
-    Err("no available port")
+    TcpListener::bind(("127.0.0.1", 20088)).map_err(|_| "no available port")
 }
