@@ -13,7 +13,7 @@ impl Client {
     pub fn platform_require_access_token(&mut self) -> String {
         let code = self.platform_require_code(|uri| println!("click {} to log in", uri));
 
-        let response = self.platform_exchange_code(code).require_response();
+        let response = self.exchange_code(code).require_response();
 
         response.access_token
     }
