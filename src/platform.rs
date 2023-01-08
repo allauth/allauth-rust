@@ -7,7 +7,7 @@ impl Client {
         AuthorizeRequest {
             client_id: &self.id,
             url: get_platform_authorize_url().unwrap(),
-            redirect_uri: None,
+            redirect_uri: self.redirect_uri.clone(),
         }
     }
 
