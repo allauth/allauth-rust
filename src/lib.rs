@@ -7,20 +7,18 @@ use url::{ParseError, Url};
 pub mod authorization_code_server;
 #[cfg(feature = "cli")]
 pub mod cli;
-#[cfg(feature = "platform")]
-pub mod platform;
-
-const DOMAIN: &str = "https://localhost:8000";
 
 pub struct Client {
+    domain: String,
     id: String,
     secret: Option<String>,
     redirect_uri: Option<String>,
 }
 
 impl Client {
-    pub fn new(id: String) -> Self {
+    pub fn new(domain: String, id: String) -> Self {
         Self {
+            domain,
             id,
             secret: None,
             redirect_uri: None,
@@ -30,7 +28,7 @@ impl Client {
     pub fn authorize_request(&self) -> AuthorizeRequest {
         AuthorizeRequest {
             client_id: &self.id,
-            url: get_authorize_url().unwrap(),
+            url: get_authorize_url(self.domain.as_str()).unwrap(),
             redirect_uri: self.redirect_uri.clone(),
         }
     }
@@ -38,7 +36,7 @@ impl Client {
     pub fn exchange_code(&self, code: String) -> AccessTokenRequest {
         AccessTokenRequest {
             client_id: &self.id,
-            url: get_token_url().unwrap(),
+            url: get_token_url(self.domain.as_str()).unwrap(),
             redirect_uri: self.redirect_uri.clone(),
             code,
         }
@@ -121,10 +119,10 @@ impl<'a> AuthorizeRequest<'a> {
     }
 }
 
-fn get_authorize_url() -> Result<Url, ParseError> {
-    Url::parse(&format!("{}{}", DOMAIN, "/authorize"))
+fn get_authorize_url(domain: &str) -> Result<Url, ParseError> {
+    Url::parse(&format!("https://{}{}", domain, "/authorize"))
 }
 
-fn get_token_url() -> Result<Url, ParseError> {
-    Url::parse(&format!("{}{}", DOMAIN, "/token"))
+fn get_token_url(domain: &str) -> Result<Url, ParseError> {
+    Url::parse(&format!("https://{}{}", domain, "/token"))
 }

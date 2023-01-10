@@ -31,8 +31,8 @@
                 "args": [
                     "build",
                     "--example=example",
-                    "--package=allauth-rust"
-                    "--features=cli,platform"
+                    "--package=allauth-rust",
+                    "--features=cli"
                 ],
                 "filter": {
                     "name": "example",

@@ -1,6 +1,3 @@
-#[cfg(feature = "platform")]
-pub mod platform;
-
 use std::{
     io::{BufRead, BufReader, Write},
     net::TcpListener,
