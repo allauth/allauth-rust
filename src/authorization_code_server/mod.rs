@@ -1,3 +1,4 @@
+use core::panic;
 use std::{
     io::{BufRead, BufReader, Write},
     net::TcpListener,
@@ -23,8 +24,7 @@ fn start_http_server_waits_for_code(client: &mut Client) -> String {
     // Accept one connection
     let listener = get_tcp_listener().unwrap();
     let (mut stream, _) = listener.accept().unwrap();
-    let code;
-    {
+    let code = {
         let mut reader = BufReader::new(&stream);
 
         let mut request_line = String::new();
@@ -33,19 +33,35 @@ fn start_http_server_waits_for_code(client: &mut Client) -> String {
         let redirect_url = request_line.split_whitespace().nth(1).unwrap();
         let url = Url::parse(&("http://localhost".to_string() + redirect_url)).unwrap();
 
-        let code_pair = url
-            .query_pairs()
-            .find(|pair| {
-                let &(ref key, _) = pair;
-                key == "code"
-            })
-            .unwrap();
+        match url.query_pairs().find(|pair| {
+            let &(ref key, _) = pair;
+            key == "code"
+        }) {
+            Some(code) => Ok(code.1.to_string()),
+            None => {
+                let error = url
+                    .query_pairs()
+                    .find(|pair| pair.0 == "error")
+                    .map(|pair| pair.1.to_string())
+                    .unwrap_or_else(|| "error".into());
+                if let Some(error_description) = url
+                    .query_pairs()
+                    .find(|pair| pair.0 == "error_description")
+                    .map(|pair| pair.1.to_string())
+                {
+                    Err(format!("{}: {}", error, error_description))
+                } else {
+                    Err(format!("{}", error))
+                }
+            }
+        }
+    };
 
-        let (_, value) = code_pair;
-        code = value.into_owned();
-    }
-
-    let message = "Go back to your terminal :)";
+    let message = if code.is_ok() {
+        "Go back to your terminal :)"
+    } else {
+        "Something is wrong, checkout your terminal :("
+    };
     let response = format!(
         "HTTP/1.1 200 OK\r\ncontent-length: {}\r\n\r\n{}",
         message.len(),
@@ -53,7 +69,7 @@ fn start_http_server_waits_for_code(client: &mut Client) -> String {
     );
     stream.write_all(response.as_bytes()).unwrap();
 
-    code
+    code.unwrap()
 }
 
 fn get_tcp_listener() -> Result<TcpListener, &'static str> {
