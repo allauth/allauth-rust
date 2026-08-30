@@ -7,6 +7,8 @@ use url::Url;
 pub mod authorization_code_server;
 #[cfg(feature = "cli")]
 pub mod cli;
+#[cfg(feature = "resource-server")]
+pub mod resource_server;
 
 /// 已部署的 AllAuth 公网端点。
 pub const ALLAUTH_AUTHORIZE_ENDPOINT: &str = "https://id.allauth.weijun.me/auth";

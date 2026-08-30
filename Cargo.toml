@@ -10,6 +10,7 @@ reqwest = { version = "0.11.13", features = ["blocking", "json"] }
 serde = { version = "1.0.152", features = ["derive"] }
 serde_json = "1.0"
 url = "2.3.1"
+jsonwebtokens = { version = "1.2.0", optional = true }
 
 [features]
 authorization_code = [] # authorization code grant type support
@@ -17,6 +18,7 @@ authorization_code_server = [ # authorization code grant type with built-in serv
     "authorization_code",
 ]
 cli = ["authorization_code_server"] # utils for cli application
+resource-server = ["dep:jsonwebtokens"]
 
 [[example]]
 name = "example"
